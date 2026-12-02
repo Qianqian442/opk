@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,24 +17,22 @@ android {
         versionName = "1.0.0"
     }
 
-    // Keep Java and Kotlin bytecode targets aligned on the CI JDK.
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
 }
 
-kotlinOptions {
-    jvmTarget = "17"
-}
-
-// Decode the supplied app avatar into Android's drawable resources before compiling.
 tasks.register("prepareAvatar") {
     doLast {
         val encoded = rootProject.file("app/avatar.jpg.base64")
         val output = file("src/main/res/drawable-nodpi/avatar.jpg")
         output.parentFile.mkdirs()
-        output.writeBytes(java.util.Base64.getDecoder().decode(encoded.readText().trim()))
+        output.writeBytes(Base64.getDecoder().decode(encoded.readText().trim()))
     }
 }
 tasks.named("preBuild").configure { dependsOn("prepareAvatar") }
