@@ -15,3 +15,14 @@ android {
         versionName = "1.0.0"
     }
 }
+
+// Decode the supplied app avatar into Android's drawable resources before compiling.
+tasks.register("prepareAvatar") {
+    doLast {
+        val encoded = rootProject.file("app/avatar.jpg.base64")
+        val output = file("src/main/res/drawable-nodpi/avatar.jpg")
+        output.parentFile.mkdirs()
+        output.writeBytes(java.util.Base64.getDecoder().decode(encoded.readText().trim()))
+    }
+}
+tasks.named("preBuild").configure { dependsOn("prepareAvatar") }
